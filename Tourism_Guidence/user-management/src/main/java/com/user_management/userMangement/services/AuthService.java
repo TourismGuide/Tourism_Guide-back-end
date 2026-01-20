@@ -72,6 +72,36 @@ public class AuthService {
         );
     }
 
+    public String forgetPassword(String email) {
+        UserModel user = userRepo.findByEmail(email);
+        System.out.println(email);
+        if (user == null) {
+            throw new NotFoundException("User not found with email");
+        }
+
+        String resetLink = "http://localhost:3000/forgetpassword?email=" + email;
+
+        EmailDTO emailDTO = new EmailDTO();
+        emailDTO.setReceiver(email);
+        emailDTO.setSubject("Forget Password");
+
+        String textBody =
+                "Welcome to Forget Password\n\n" +
+                        "Click the link below to reset your password:\n" +
+                        resetLink;
+
+        String htmlBody =
+                "<h2>Welcome to Forget Password</h2>" +
+                        "<p>Click the link below to reset your password:</p>" +
+                        "<a href=\"" + resetLink + "\">Reset Password</a>";
+
+        emailDTO.setBody(textBody);
+        emailDTO.setHtmlBody(htmlBody);
+        emailServices.sendEmail(emailDTO);
+
+        return "Password reset email sent successfully";
+    }
+
 
     public String resetPassword(LoginRequest req) {
         UserModel user = userRepo.findByEmail(req.getEmail());

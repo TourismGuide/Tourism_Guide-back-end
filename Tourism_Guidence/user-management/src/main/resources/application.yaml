@@ -2,26 +2,36 @@ spring:
   application:
     name: userMangement
 
-
   datasource:
     url: jdbc:mysql://localhost:3306/tourisma_manager?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   jpa:
     hibernate:
       ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
   mail:
     host: smtp.gmail.com
-    port: 578
+    port: 587
     username: findyourdreamtravelplace@gmail.com
-    password: ${Emaill_APP_Password}
+    password: ${EMAIL_APP_PASSWORD}
+    protocol: smtp
     properties:
       mail:
-        SMTP:
+        smtp:
           auth: true
-        STARTTLS:
-          enable: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 server:
   port: 8081
@@ -29,6 +39,5 @@ server:
 logging:
   level:
     org.hibernate.orm.connections.pooling: WARN
-
-
-
+    org.springframework.mail: DEBUG
+    jakarta.mail: DEBUG

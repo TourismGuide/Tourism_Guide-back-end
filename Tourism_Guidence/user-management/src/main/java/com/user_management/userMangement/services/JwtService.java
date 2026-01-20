@@ -1,6 +1,5 @@
 package com.user_management.userMangement.services;
 
-
 import com.user_management.userMangement.models.UserModel;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
@@ -13,7 +12,7 @@ import java.util.Date;
 public class JwtService {
 
     private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    private final long EXPIRATION = 1000 * 60 *  24;
+    private final long EXPIRATION = 1000 * 60 * 60 * 24; // 24h
 
     public String generate(UserModel user) {
         return Jwts.builder()
@@ -28,12 +27,28 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractEmail(String token) {
+    public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+                .getBody();
+    }
+
+    public boolean isTokenValid(String token) {
+        try {
+            extractAllClaims(token);
+            return true;
+        } catch (JwtException e) {
+            return false;
+        }
+    }
+
+    public String extractEmail(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
     }
 }

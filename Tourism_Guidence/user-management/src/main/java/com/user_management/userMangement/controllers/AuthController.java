@@ -3,8 +3,11 @@ package com.user_management.userMangement.controllers;
 import com.user_management.userMangement.DTO.AuthResponse;
 import com.user_management.userMangement.DTO.GoogleUserDTO;
 import com.user_management.userMangement.DTO.LoginRequest;
+import com.user_management.userMangement.exception.NotFoundException;
 import com.user_management.userMangement.services.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,6 +32,21 @@ public class AuthController {
         return authService.resetPassword(req);
     }
 
+    @PostMapping("/forgetPassword")
+    public ResponseEntity<?> forgetPassword(@RequestParam String email) {
+        try {
+            String msg = authService.forgetPassword(email);
+            return ResponseEntity.ok(msg);
+
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
     @DeleteMapping("/removeUser")
     public AuthResponse RemoveUsers(@RequestParam Long user_id) {
         try{
@@ -37,4 +55,5 @@ public class AuthController {
             throw new RuntimeException(e.getMessage());
         }
     }
+
 }
